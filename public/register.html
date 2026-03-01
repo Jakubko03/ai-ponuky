@@ -1,0 +1,22 @@
+<h2>Registrácia</h2>
+
+<input id="firma" placeholder="firma"><br>
+<input id="email" placeholder="email"><br>
+<input id="password" type="password"><br>
+
+<button onclick="reg()">Registrovať</button>
+
+<script>
+async function reg(){
+await fetch("/register",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+firma:firma.value,
+email:email.value,
+password:password.value
+})
+});
+location="/login.html";
+}
+</script>

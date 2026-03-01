@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AI Cenová ponuka</title>
+</head>
+
+<body>
+
+<h1>AI Generátor cenovej ponuky</h1>
+
+<label>Zákazník:</label>
+<input id="zakaznik"><br><br>
+
+<label>Počet kusov:</label>
+<input id="kusy" type="number"><br><br>
+
+<label>Čas výroby 1 ks:</label>
+<input id="casNaKus" type="number"><br><br>
+
+<label>Náklad na kus (€):</label>
+<input id="nakladNaKus" type="number"><br><br>
+
+<label>Marža (%):</label>
+<input id="marza" type="number" value="20"><br><br>
+
+<hr>
+
+<input type="file" id="vykres">
+<button onclick="analyzuj()">Analyzovať výkres</button>
+
+<div id="vysledok"></div>
+
+<hr>
+
+<button onclick="vytvor()">Vytvoriť ponuku</button>
+
+<script>
+
+async function analyzuj() {
+
+    const file = document.getElementById("vykres").files[0];
+
+    const formData = new FormData();
+    formData.append("vykres", file);
+
+    const res = await fetch("/analyza-vykresu", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await res.json();
+
+    document.getElementById("casNaKus").value = data.odhadCasNaKus;
+
+    document.getElementById("vysledok").innerHTML = `
+        <table border="1" cellpadding="8">
+            <tr><th>Čas</th><td>${data.odhadCasNaKus} hod</td></tr>
+            <tr><th>Zložitosť</th><td>${data.zlozitost}</td></tr>
+            <tr><th>Poznámka</th><td>${data.poznamka}</td></tr>
+        </table>
+    `;
+}
+
+async function vytvor() {
+
+    const payload = {
+        zakaznik: { firma: zakaznik.value },
+        kusy: Number(kusy.value),
+        casNaKus: Number(casNaKus.value),
+        nakladNaKus: Number(nakladNaKus.value),
+        marza: Number(marza.value)
+    };
+
+    const res = await fetch("/ponuka-docx", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+
+    const blob = await res.blob();
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "cenova_ponuka.docx";
+    a.click();
+}
+
+</script>
+
+</body>
+</html>

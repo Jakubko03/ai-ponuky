@@ -1,0 +1,49 @@
+<h1>AI Ponuky</h1>
+
+<input id="zakaznik" placeholder="zákazník"><br>
+<input id="kusy" type="number" placeholder="kusy"><br>
+<input id="casNaKus" type="number" placeholder="čas"><br>
+<input id="nakladNaKus" type="number" placeholder="náklad"><br>
+<input id="marza" type="number" value="20"><br>
+
+<input type="file" id="vykres">
+<button onclick="analyzuj()">Analyzuj</button>
+
+<div id="out"></div>
+
+<button onclick="vytvor()">DOCX</button>
+
+<script>
+async function analyzuj(){
+const fd=new FormData();
+fd.append("vykres",vykres.files[0]);
+
+const r=await fetch("/analyza-vykresu",{method:"POST",body:fd});
+const d=await r.json();
+
+casNaKus.value=d.odhadCasNaKus;
+
+out.innerHTML=JSON.stringify(d,null,2);
+}
+
+async function vytvor(){
+
+const res=await fetch("/ponuka-docx",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+zakaznik:{firma:zakaznik.value},
+kusy:+kusy.value,
+casNaKus:+casNaKus.value,
+nakladNaKus:+nakladNaKus.value,
+marza:+marza.value
+})
+});
+
+const blob=await res.blob();
+const a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="ponuka.docx";
+a.click();
+}
+</script>
